@@ -32,7 +32,7 @@ android {
         release {
             minifyEnabled false
             def ks = System.getenv('SIGNING_KEYSTORE')
-            signingConfig (ks != null && new File(ks).exists()) ? signingConfigs.release : signingConfigs.debug
+            signingConfig = (ks != null && new File(ks).exists()) ? signingConfigs.release : signingConfigs.debug
         }
     }
 
