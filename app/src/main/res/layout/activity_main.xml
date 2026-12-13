@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:layoutDirection="rtl"
+    android:textDirection="rtl">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/text"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_marginTop="2dp"
+            android:text="פירמוט מקצועי לכרטיסי זיכרון דרך קורא כרטיסים בחיבור OTG" />
+
+        <!-- ============ DEVICE ============ -->
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/card" />
+
+                <TextView
+                    android:id="@+id/deviceTitle"
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="0dp"
+                    android:text="לא מחובר קורא כרטיסים" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/deviceInfo"
+                style="@style/Body"
+                android:layout_marginTop="8dp"
+                android:text="חבר קורא כרטיסים USB לטלפון (ישירות ב-USB-C או דרך מתאם OTG) עם הכרטיס בתוכו." />
+
+            <Spinner
+                android:id="@+id/lunSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/field"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnConnect"
+                style="@style/Btn"
+                android:text="חיפוש קורא כרטיסים" />
+
+            <Button
+                android:id="@+id/btnInternal"
+                style="@style/BtnOutline"
+                android:text="כרטיס בחריץ הפנימי של הטלפון" />
+        </LinearLayout>
+
+        <!-- ============ PRESETS ============ -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="סוג פירמוט" />
+
+            <LinearLayout
+                android:id="@+id/presetList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- ============ OPTIONS ============ -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="הגדרות" />
+
+            <TextView
+                style="@style/Label"
+                android:layout_marginTop="0dp"
+                android:text="שם הכרטיס (תווית)" />
+
+            <EditText
+                android:id="@+id/label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/field"
+                android:hint="לדוגמה X32REC"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:maxLength="11"
+                android:singleLine="true"
+                android:textColor="@color/text"
+                android:textColorHint="#5C6470" />
+
+            <TextView
+                android:id="@+id/labelNote"
+                style="@style/Body"
+                android:layout_marginTop="4dp"
+                android:textSize="12sp"
+                android:text="עד 11 תווים. ב-FAT מותרות רק אותיות באנגלית, ספרות ורווח." />
+
+            <Switch
+                android:id="@+id/swLimit32"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="הגבל את המחיצה ל-32GB (תאימות רשמית למיקסר)"
+                android:textColor="@color/text"
+                android:visibility="gone" />
+
+            <!-- custom-only options -->
+            <LinearLayout
+                android:id="@+id/customBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView style="@style/Label" android:text="מערכת קבצים" />
+                <Spinner
+                    android:id="@+id/spFs"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/field" />
+
+                <TextView style="@style/Label" android:text="גודל יחידת הקצאה (cluster)" />
+                <Spinner
+                    android:id="@+id/spCluster"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/field" />
+
+                <TextView style="@style/Label" android:text="יישור מחיצה ונתונים" />
+                <Spinner
+                    android:id="@+id/spAlign"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/field" />
+
+                <TextView style="@style/Label" android:text="גודל מחיצה מרבי ב-GB (ריק = כל הכרטיס)" />
+                <EditText
+                    android:id="@+id/maxGb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/field"
+                    android:inputType="number"
+                    android:singleLine="true"
+                    android:textColor="@color/text" />
+
+                <Switch
+                    android:id="@+id/swMbr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:checked="true"
+                    android:text="טבלת מחיצות MBR (מומלץ – כבה רק לציוד מיוחד)"
+                    android:textColor="@color/text" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/swFull"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="פירמוט מלא – כתיבת אפסים על כל הכרטיס (איטי)"
+                android:textColor="@color/text" />
+
+            <TextView
+                android:id="@+id/plan"
+                style="@style/Body"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/field"
+                android:textColor="@color/text" />
+
+            <Button
+                android:id="@+id/btnFormat"
+                style="@style/Btn"
+                android:layout_height="58dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/btn_danger"
+                android:text="פרמט עכשיו" />
+        </LinearLayout>
+
+        <!-- ============ PROGRESS ============ -->
+        <LinearLayout
+            android:id="@+id/progressCard"
+            style="@style/Card"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/progStage"
+                style="@style/CardTitle"
+                android:text="" />
+
+            <ProgressBar
+                android:id="@+id/progBar"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:max="1000"
+                android:progressDrawable="@drawable/progress" />
+
+            <TextView
+                android:id="@+id/progDetail"
+                style="@style/Body"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/btnCancel"
+                style="@style/BtnOutline"
+                android:text="ביטול" />
+        </LinearLayout>
+
+        <!-- ============ TOOLS ============ -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="כלים" />
+
+            <TextView
+                style="@style/Body"
+                android:text="בדיקת כרטיס: כותבת נתונים מסומנים, קוראת אותם חזרה ומשווה. מגלה כרטיסים מזויפים (נפח מנופח), סקטורים פגומים ומודדת מהירות כתיבה וקריאה אמיתית. הבדיקה מוחקת את הכרטיס." />
+
+            <Button
+                android:id="@+id/btnTestQuick"
+                style="@style/BtnOutline"
+                android:text="בדיקה מהירה (כדקה)" />
+
+            <Button
+                android:id="@+id/btnTestFull"
+                style="@style/BtnOutline"
+                android:text="בדיקה מלאה של כל הכרטיס" />
+
+            <Button
+                android:id="@+id/btnInspect"
+                style="@style/BtnOutline"
+                android:text="קריאת מבנה הכרטיס הנוכחי" />
+        </LinearLayout>
+
+        <!-- ============ LOG ============ -->
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginBottom="0dp"
+                    android:text="יומן פעולות" />
+
+                <TextView
+                    android:id="@+id/btnCopyLog"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:text="העתק"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/log"
+                style="@style/Body"
+                android:layout_marginTop="6dp"
+                android:fontFamily="monospace"
+                android:textIsSelectable="true"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
