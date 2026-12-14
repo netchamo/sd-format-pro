@@ -2,26 +2,35 @@ package com.netchamo.sdformat.core;
 
 /** Ready-made format profiles. */
 public enum Preset {
-    SD_STANDARD("מצלמות ומכשירים – תקן SD",
-            "כמו SD Card Formatter הרשמי: FAT16 עד 2GB, FAT32 עד 32GB, exFAT מעל. יישור לבלוקי המחיקה של הכרטיס לביצועים מרביים. מומלץ למצלמות, רחפנים ומקליטים."),
-    MIXER_SD("מיקסרים – Behringer / Midas (כרטיס SD)",
-            "X-LIVE (X32), DN32-LIVE (M32), WING ו-WING Compact/Rack: FAT32 עם cluster של 32KB ויישור 4MB. רשמית עד 32GB; בכרטיס גדול יותר הכול יפורמט ל-FAT32 (לא רשמי), או הפעל את ההגבלה ל-32GB."),
-    MIXER_USB("מיקסרים – הקלטה ל-USB (X32 / M32 / WING / XR)",
-            "דיסק-און-קי או קורא כרטיסים לחיבור USB במיקסר: FAT32 בכל גודל, cluster של 32KB, מחיצה אחת."),
+    SD_STANDARD("מצלמות ומכשירים",
+            "מצלמות · רחפנים · מקליטים · תקן SD",
+            "כמו הכלי הרשמי של יצרני הכרטיסים: FAT16 עד 2GB, FAT32 עד 32GB ו-exFAT מעל. הנתונים מיושרים לבלוקי המחיקה של הכרטיס לביצועים מרביים."),
+    MIXER_USB("מיקסרים – הקלטה ל-USB",
+            "X32 · M32 · WING · XR18 · DM",
+            "לדיסק און קי או לקורא כרטיסים שמחובר ליציאת ה-USB של המיקסר: FAT32 בכל גודל, יחידת הקצאה של 32KB ומחיצה אחת."),
+    MIXER_SD("מיקסרים – כרטיס SD",
+            "X-LIVE · DN32-LIVE · WING",
+            "לחריצי ה-SD של כרטיס ההקלטה: FAT32 עם יחידת הקצאה של 32KB ויישור של 4MB. רשמית עד 32GB; בכרטיס גדול יותר אפשר להגביל את המחיצה ל-32GB."),
     FAT32_ANY("FAT32 בכל גודל",
-            "FAT32 גם לכרטיסים מעל 32GB (מה ש-Windows לא מאפשר). מתאים לציוד ישן, רכב, רמקולים ונגנים. מגבלה: קובץ בודד עד 4GB."),
+            "רכב · רמקולים · נגנים · ציוד ישן",
+            "FAT32 גם בכרטיסים מעל 32GB, מה ש-Windows לא מאפשר. מגבלה: קובץ בודד עד 4GB."),
     EXFAT("exFAT",
-            "לכרטיסים גדולים וקבצים מעל 4GB: וידאו 4K, גיבויים. נתמך במחשבים ובמצלמות חדשות."),
-    FAT16("FAT16 – כרטיסים קטנים וציוד ישן",
-            "לכרטיסים עד 2GB (עד 4GB עם cluster של 64KB). לסמפלרים, מכשירי MIDI ומצלמות ישנות."),
+            "וידאו 4K · קבצים גדולים · גיבויים",
+            "לכרטיסים גדולים ולקבצים מעל 4GB. נתמך במחשבים ובמצלמות חדשות."),
+    FAT16("FAT16",
+            "כרטיסים קטנים · סמפלרים · ציוד ותיק",
+            "לכרטיסים עד 2GB (עד 4GB עם יחידת הקצאה של 64KB)."),
     CUSTOM("מותאם אישית",
-            "בחירה ידנית של מערכת קבצים, גודל cluster, יישור, טבלת מחיצות וגודל מחיצה.");
+            "שליטה מלאה בכל פרמטר",
+            "בחירה ידנית של מערכת קבצים, יחידת הקצאה, יישור, טבלת מחיצות וגודל מחיצה.");
 
     public final String title;
+    public final String subtitle;
     public final String description;
 
-    Preset(String title, String description) {
+    Preset(String title, String subtitle, String description) {
         this.title = title;
+        this.subtitle = subtitle;
         this.description = description;
     }
 

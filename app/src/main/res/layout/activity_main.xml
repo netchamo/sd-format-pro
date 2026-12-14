@@ -10,67 +10,99 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:id="@+id/content"
         android:orientation="vertical"
+        android:animateLayoutChanges="true"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="32dp">
+        android:paddingTop="28dp"
+        android:paddingBottom="40dp">
+
+        <!-- ============ HEADER ============ -->
+        <ImageView
+            android:id="@+id/headerLogo"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:contentDescription="@null"
+            android:elevation="6dp"
+            android:src="@drawable/logo" />
 
         <TextView
+            android:id="@+id/headerTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
             android:text="@string/app_name"
             android:textColor="@color/text"
-            android:textSize="26sp"
+            android:textSize="27sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/headerSub"
             style="@style/Body"
-            android:layout_marginTop="2dp"
-            android:text="פירמוט מקצועי לכרטיסי זיכרון דרך קורא כרטיסים בחיבור OTG" />
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:text="פירמוט מקצועי לכרטיסי זיכרון דרך קורא כרטיסים שמחובר לטלפון" />
 
         <!-- ============ DEVICE ============ -->
-        <LinearLayout style="@style/Card">
+        <LinearLayout
+            android:id="@+id/deviceCard"
+            style="@style/Card"
+            android:layout_marginTop="22dp"
+            android:gravity="center_horizontal"
+            android:paddingTop="6dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.netchamo.sdformat.StatusLamp
+                android:id="@+id/statusLamp"
+                android:layout_width="150dp"
+                android:layout_height="150dp" />
+
+            <TextView
+                android:id="@+id/deviceTitle"
+                style="@style/CardTitle"
+                android:layout_marginTop="-6dp"
+                android:layout_marginBottom="0dp"
+                android:textSize="18sp"
+                android:text="לא מחובר קורא כרטיסים" />
+
+            <TextView
+                android:id="@+id/deviceState"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:id="@+id/statusDot"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/card" />
-
-                <TextView
-                    android:id="@+id/deviceTitle"
-                    style="@style/CardTitle"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_marginBottom="0dp"
-                    android:text="לא מחובר קורא כרטיסים" />
-            </LinearLayout>
+                android:layout_marginTop="8dp"
+                android:background="@drawable/chip"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:text="ממתין לחיבור"
+                android:textColor="@color/text2"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/deviceInfo"
                 style="@style/Body"
-                android:layout_marginTop="8dp"
-                android:text="חבר קורא כרטיסים USB לטלפון (ישירות ב-USB-C או דרך מתאם OTG) עם הכרטיס בתוכו." />
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="חבר קורא כרטיסים לשקע הטלפון, ישירות או דרך מתאם, עם הכרטיס בתוכו." />
 
             <Spinner
                 android:id="@+id/lunSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/field"
                 android:visibility="gone" />
 
             <Button
                 android:id="@+id/btnConnect"
                 style="@style/Btn"
+                android:layout_marginTop="16dp"
                 android:text="חיפוש קורא כרטיסים" />
 
             <Button
@@ -90,6 +122,7 @@
                 android:id="@+id/presetList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
                 android:orientation="vertical" />
         </LinearLayout>
 
@@ -206,7 +239,8 @@
                 android:id="@+id/btnFormat"
                 style="@style/Btn"
                 android:layout_height="58dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="6dp"
                 android:background="@drawable/btn_danger"
                 android:text="פרמט עכשיו" />
         </LinearLayout>
@@ -215,6 +249,7 @@
         <LinearLayout
             android:id="@+id/progressCard"
             style="@style/Card"
+            android:layout_marginTop="18dp"
             android:visibility="gone">
 
             <TextView
@@ -242,14 +277,26 @@
         </LinearLayout>
 
         <!-- ============ TOOLS ============ -->
+        <View
+            android:layout_width="56dp"
+            android:layout_height="2dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="36dp"
+            android:background="@color/stroke" />
+
+        <TextView
+            style="@style/Section"
+            android:layout_marginTop="14dp"
+            android:text="אחרי הפירמוט · לא חובה" />
         <LinearLayout style="@style/Card">
 
             <TextView
                 style="@style/CardTitle"
-                android:text="כלים" />
+                android:text="בדיקת כרטיס וכלים" />
 
             <TextView
                 style="@style/Body"
+                android:gravity="center"
                 android:text="בדיקת כרטיס: כותבת נתונים מסומנים, קוראת אותם חזרה ומשווה. מגלה כרטיסים מזויפים (נפח מנופח), סקטורים פגומים ומודדת מהירות כתיבה וקריאה אמיתית. הבדיקה מוחקת את הכרטיס." />
 
             <Button
@@ -282,6 +329,7 @@
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_marginBottom="0dp"
+                    android:gravity="start"
                     android:text="יומן פעולות" />
 
                 <TextView

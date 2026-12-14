@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- SD card body with cut corner -->
+    <path android:fillColor="#4F8CFF"
+        android:pathData="M16,4 L38,4 Q42,4 42,8 L42,40 Q42,44 38,44 L10,44 Q6,44 6,40 L6,14 Z" />
+    <!-- contacts -->
+    <path android:fillColor="#0E1014"
+        android:pathData="M17,8 h3 v8 h-3 z M23,8 h3 v8 h-3 z M29,8 h3 v8 h-3 z M35,8 h3 v8 h-3 z" />
+    <!-- circular arrow: formatting -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M24,21 a9,9 0 1,0 8.5,12 l-3.4,-1.2 a5.4,5.4 0 1,1 -5.1,-7.2 v3.2 l5.4,-5 l-5.4,-5 z" />
+</vector>

@@ -1,5 +1,8 @@
 package com.netchamo.sdformat;
 
+import android.animation.ArgbEvaluator;
+import android.animation.LayoutTransition;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
@@ -22,7 +25,9 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -86,7 +91,12 @@ public class MainActivity extends Activity {
     private FormatOptions plannedOptions;
 
     // views
-    private View statusDot;
+    private StatusLamp lamp;
+    private LinearLayout deviceCard, content;
+    private TextView deviceState;
+    private GradientDrawable deviceCardBg;
+    private int cardStroke = 0xFF2A2F3A;
+    private ValueAnimator strokeAnim;
     private TextView deviceTitle, deviceInfo, labelNote, plan, progStage, progDetail, log;
     private Spinner lunSpinner, spFs, spCluster, spAlign;
     private Button btnConnect, btnInternal, btnFormat, btnCancel, btnTestQuick, btnTestFull, btnInspect;
@@ -102,6 +112,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        edgeToEdge();
         usb = (UsbManager) getSystemService(Context.USB_SERVICE);
         bindViews();
         buildPresets();
@@ -118,7 +129,7 @@ public class MainActivity extends Activity {
         }
 
         log("מוכן. חבר קורא כרטיסים USB.");
-        setStatus(Status.NONE);
+        setStatus(Status.NONE, "ממתין לחיבור");
         updatePlan();
         handleIntent(getIntent());
     }
@@ -166,7 +177,7 @@ public class MainActivity extends Activity {
                     openStorage(d);
                 } else {
                     log("לא ניתנה הרשאה לגשת לקורא.");
-                    setStatus(Status.NONE);
+                    setStatus(Status.NONE, "לא ניתנה הרשאה");
                 }
             } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(a)) {
                 if (d != null && UsbMassStorage.findInterface(d) != null && !busy) {
@@ -188,7 +199,15 @@ public class MainActivity extends Activity {
 
     private void bindViews() {
         scroll = findViewById(R.id.scroll);
-        statusDot = findViewById(R.id.statusDot);
+        lamp = findViewById(R.id.statusLamp);
+        deviceCard = findViewById(R.id.deviceCard);
+        deviceState = findViewById(R.id.deviceState);
+        content = findViewById(R.id.content);
+        deviceCardBg = new GradientDrawable();
+        deviceCardBg.setColor(getColor(R.color.card));
+        deviceCardBg.setCornerRadius(dp(22));
+        deviceCardBg.setStroke(dp(1.5f), cardStroke);
+        deviceCard.setBackground(deviceCardBg);
         deviceTitle = findViewById(R.id.deviceTitle);
         deviceInfo = findViewById(R.id.deviceInfo);
         lunSpinner = findViewById(R.id.lunSpinner);
@@ -240,30 +259,46 @@ public class MainActivity extends Activity {
     }
 
     private void buildPresets() {
+        LayoutTransition lt = presetList.getLayoutTransition();
+        if (lt != null) lt.enableTransitionType(LayoutTransition.CHANGING);
         for (Preset p : Preset.values()) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
+            row.setGravity(Gravity.CENTER_HORIZONTAL);
             row.setBackgroundResource(R.drawable.preset_bg);
-            row.setPadding(dp(14), dp(12), dp(14), dp(12));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(8);
+            row.setPadding(dp(16), dp(14), dp(16), dp(14));
+            LayoutTransition rowLt = new LayoutTransition();
+            rowLt.enableTransitionType(LayoutTransition.CHANGING);
+            row.setLayoutTransition(rowLt);
+            LinearLayout.LayoutParams lp = matchWrap();
+            lp.topMargin = dp(10);
             row.setLayoutParams(lp);
 
             TextView t = new TextView(this);
-            t.setText(p.title);
+            t.setText(Bidi.fix(p.title));
             t.setTextColor(getColor(R.color.text));
-            t.setTextSize(15);
+            t.setTextSize(16);
             t.setTypeface(Typeface.DEFAULT_BOLD);
-            row.addView(t);
+            t.setGravity(Gravity.CENTER);
+            row.addView(t, matchWrap());
+
+            TextView sub = new TextView(this);
+            sub.setText(Bidi.fix(p.subtitle));
+            sub.setTextColor(getColor(R.color.accent));
+            sub.setTextSize(13);
+            sub.setGravity(Gravity.CENTER);
+            sub.setPadding(0, dp(3), 0, 0);
+            row.addView(sub, matchWrap());
 
             TextView d = new TextView(this);
-            d.setText(p.description);
+            d.setText(Bidi.fix(p.description));
             d.setTextColor(getColor(R.color.text2));
             d.setTextSize(13);
-            d.setPadding(0, dp(4), 0, 0);
-            d.setLineSpacing(0, 1.1f);
-            row.addView(d);
+            d.setGravity(Gravity.CENTER);
+            d.setPadding(0, dp(8), 0, 0);
+            d.setLineSpacing(0, 1.15f);
+            d.setVisibility(View.GONE);
+            row.addView(d, matchWrap());
 
             row.setOnClickListener(v -> selectPreset(p));
             row.setTag(p);
@@ -273,11 +308,47 @@ public class MainActivity extends Activity {
         selectPreset(Preset.SD_STANDARD);
     }
 
+    private LinearLayout.LayoutParams matchWrap() {
+        return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+    }
+
     private void selectPreset(Preset p) {
         preset = p;
-        for (View r : presetRows) r.setSelected(r.getTag() == p);
+        for (View r : presetRows) {
+            boolean on = r.getTag() == p;
+            r.setSelected(on);
+            ((LinearLayout) r).getChildAt(2).setVisibility(on ? View.VISIBLE : View.GONE);
+        }
         customBox.setVisibility(p == Preset.CUSTOM ? View.VISIBLE : View.GONE);
         updatePlan();
+    }
+
+    /** Draw behind the status and navigation bars, and pad the content by their size so nothing hides. */
+    @SuppressWarnings("deprecation")
+    private void edgeToEdge() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        final View root = findViewById(R.id.scroll);
+        final View box = findViewById(R.id.content);
+        final int l0 = box.getPaddingLeft(), t0 = box.getPaddingTop(), r0 = box.getPaddingRight(), b0 = box.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((v, in) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = in.getInsets(WindowInsets.Type.ime());
+                l = i.left; t = i.top; r = i.right; b = Math.max(i.bottom, ime.bottom);
+            } else {
+                l = in.getSystemWindowInsetLeft(); t = in.getSystemWindowInsetTop();
+                r = in.getSystemWindowInsetRight(); b = in.getSystemWindowInsetBottom();
+            }
+            box.setPadding(l0 + l, t0 + t, r0 + r, b0 + b);
+            return in;
+        });
+        root.requestApplyInsets();
     }
 
     private ArrayAdapter<String> adapter(String[] items) {
@@ -329,18 +400,35 @@ public class MainActivity extends Activity {
 
     private enum Status { NONE, WAIT, READY, ERROR }
 
-    private void setStatus(Status s) {
+    private void setStatus(Status s, String chip) {
         int c;
+        boolean lit = true, fast = false;
         switch (s) {
-            case READY: c = R.color.ok; break;
-            case WAIT: c = R.color.warn; break;
-            case ERROR: c = R.color.danger; break;
-            default: c = R.color.text2; break;
+            case READY: c = getColor(R.color.ok); break;
+            case WAIT: c = getColor(R.color.warn); fast = true; break;
+            case ERROR: c = getColor(R.color.danger); break;
+            default: c = 0xFF5C6470; lit = false; break;
         }
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(getColor(c));
-        statusDot.setBackground(g);
+        lamp.setState(c, lit, fast);
+
+        deviceState.setText(Bidi.fix(chip));
+        GradientDrawable chipBg = new GradientDrawable();
+        chipBg.setCornerRadius(dp(999));
+        chipBg.setColor(lit ? (c & 0x00FFFFFF) | 0x26000000 : 0xFF1C2028);
+        deviceState.setBackground(chipBg);
+        deviceState.setTextColor(lit ? c : getColor(R.color.text2));
+
+        final int target = lit ? (c & 0x00FFFFFF) | 0xCC000000 : 0xFF2A2F3A;
+        final int from = cardStroke;
+        final int width = dp(lit ? 2f : 1.5f);
+        if (strokeAnim != null) strokeAnim.cancel();
+        strokeAnim = ValueAnimator.ofObject(new ArgbEvaluator(), from, target);
+        strokeAnim.setDuration(450);
+        strokeAnim.addUpdateListener(an -> {
+            cardStroke = (int) an.getAnimatedValue();
+            deviceCardBg.setStroke(width, cardStroke);
+        });
+        strokeAnim.start();
     }
 
     // ------------------------------------------------------------------ options & plan
@@ -386,9 +474,9 @@ public class MainActivity extends Activity {
         String typed = label.getText().toString().trim();
         if (o.fs != FsType.EXFAT) {
             String clean = Formatter.fatLabel(typed);
-            labelNote.setText(typed.equals(clean) || typed.isEmpty()
+            labelNote.setText(Bidi.fix(typed.equals(clean) || typed.isEmpty()
                     ? "עד 11 תווים. ב-FAT מותרות רק אותיות באנגלית, ספרות ורווח."
-                    : "ב-FAT התווית תישמר כ: " + (clean.isEmpty() ? "(ללא שם)" : clean));
+                    : "ב-FAT התווית תישמר כ: " + (clean.isEmpty() ? "(ללא שם)" : clean)));
         } else {
             labelNote.setText("ב-exFAT מותרים עד 11 תווים בכל שפה, כולל עברית.");
         }
@@ -419,7 +507,7 @@ public class MainActivity extends Activity {
             sb.append("⛔ ").append(e.getMessage());
             btnFormat.setEnabled(false);
         }
-        plan.setText(sb.toString());
+        plan.setText(Bidi.fix(sb.toString()));
         setToolsEnabled(!busy);
     }
 
@@ -456,7 +544,7 @@ public class MainActivity extends Activity {
         }
         List<UsbDevice> list = massStorageDevices();
         if (list.isEmpty()) {
-            setStatus(Status.NONE);
+            setStatus(Status.NONE, "לא נמצא קורא");
             new AlertDialog.Builder(this)
                     .setTitle("לא נמצא קורא כרטיסים")
                     .setMessage("ודא ש:\n• הקורא מחובר ישירות לשקע ה-USB-C, או דרך מתאם OTG.\n• OTG מופעל בהגדרות הטלפון (בחלק מהמכשירים, כמו שיאומי ו-OPPO, יש מתג \"OTG\" שנכבה אוטומטית).\n• הכרטיס נמצא בתוך הקורא.\n\nכשתחבר, האפליקציה תזהה את הקורא אוטומטית.")
@@ -481,7 +569,7 @@ public class MainActivity extends Activity {
             openStorage(d);
             return;
         }
-        setStatus(Status.WAIT);
+        setStatus(Status.WAIT, "ממתין לאישור גישה");
         deviceTitle.setText("ממתין לאישור גישה…");
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
@@ -492,7 +580,7 @@ public class MainActivity extends Activity {
 
     private void openStorage(UsbDevice d) {
         closeStorage();
-        setStatus(Status.WAIT);
+        setStatus(Status.WAIT, "מתחבר…");
         deviceTitle.setText("מתחבר לקורא…");
         busy = true;
         exec.execute(() -> {
@@ -519,9 +607,9 @@ public class MainActivity extends Activity {
                 busy = false;
                 if (ferr != null) {
                     if (fms != null) fms.close();
-                    setStatus(Status.ERROR);
+                    setStatus(Status.ERROR, "שגיאה בחיבור");
                     deviceTitle.setText("שגיאה בחיבור");
-                    deviceInfo.setText(ferr);
+                    deviceInfo.setText(Bidi.fix(ferr));
                     log("שגיאה: " + ferr);
                     updatePlan();
                     return;
@@ -533,8 +621,8 @@ public class MainActivity extends Activity {
                 btnConnect.setText("רענון");
                 if (cards.isEmpty()) {
                     disk = null;
-                    setStatus(Status.WAIT);
-                    deviceTitle.setText(storage.name());
+                    setStatus(Status.WAIT, "אין כרטיס בקורא");
+                    deviceTitle.setText(Bidi.fix(storage.name()));
                     deviceInfo.setText("הקורא מחובר אבל לא זוהה בו כרטיס. הכנס כרטיס ולחץ \"רענון\".");
                     lunSpinner.setVisibility(View.GONE);
                     updatePlan();
@@ -556,8 +644,10 @@ public class MainActivity extends Activity {
 
     private void showDisk() {
         if (disk == null) return;
-        setStatus(disk.writeProtected ? Status.ERROR : Status.READY);
-        deviceTitle.setText(storage != null ? storage.name() : disk.describe());
+        if (disk.writeProtected) setStatus(Status.ERROR, "מוגן מכתיבה");
+        else if (busy) setStatus(Status.WAIT, "עובד…");
+        else setStatus(Status.READY, "מחובר ומוכן");
+        deviceTitle.setText(Bidi.fix(storage != null ? storage.name() : disk.describe()));
         long bytes = disk.getBlockCount() * disk.getBlockSize();
         StringBuilder sb = new StringBuilder();
         sb.append("כרטיס: ").append(Layout.human(bytes))
@@ -567,7 +657,7 @@ public class MainActivity extends Activity {
         if (disk.getBlockSize() != 512) sb.append("\n⛔ גודל סקטור ").append(disk.getBlockSize()).append(" לא נתמך");
         if (disk.writeProtected) sb.append("\n⛔ מוגן מכתיבה");
         if (report != null) sb.append("\n\n").append(report.text());
-        deviceInfo.setText(sb.toString());
+        deviceInfo.setText(Bidi.fix(sb.toString()));
         updatePlan();
     }
 
@@ -600,9 +690,9 @@ public class MainActivity extends Activity {
     }
 
     private void showNoDevice() {
-        setStatus(Status.NONE);
+        setStatus(Status.NONE, "ממתין לחיבור");
         deviceTitle.setText("לא מחובר קורא כרטיסים");
-        deviceInfo.setText("חבר קורא כרטיסים USB לטלפון (ישירות ב-USB-C או דרך מתאם OTG) עם הכרטיס בתוכו.");
+        deviceInfo.setText("חבר קורא כרטיסים לשקע הטלפון, ישירות או דרך מתאם, עם הכרטיס בתוכו.");
         lunSpinner.setVisibility(View.GONE);
         btnConnect.setText("חיפוש קורא כרטיסים");
         updatePlan();
@@ -645,7 +735,7 @@ public class MainActivity extends Activity {
                 + (o.fullErase ? "\nמצב: מלא – עלול לקחת זמן רב" : "");
         new AlertDialog.Builder(this)
                 .setTitle("לפרמט את הכרטיס?")
-                .setMessage(msg)
+                .setMessage(Bidi.fix(msg))
                 .setPositiveButton("פרמט", (dlg, w) -> runOp("פירמוט", p -> {
                     new Formatter(d, p).format(l, o);
                     return "הכרטיס פורמט ל-" + l.fs.label + " עם cluster של " + Layout.human(l.clusterBytes())
@@ -664,8 +754,8 @@ public class MainActivity extends Activity {
                 : "בערך " + Math.max(1, bytes / (15L * 1_000_000 * 60)) + " דקות או יותר (תלוי במהירות הכרטיס והקורא)";
         new AlertDialog.Builder(this)
                 .setTitle("בדיקת כרטיס – " + mode.label)
-                .setMessage("הבדיקה כותבת על הכרטיס ומוחקת את כל המידע שבו.\nמשך: " + time
-                        + ".\n\nבסיום תצטרך לפרמט את הכרטיס.")
+                .setMessage(Bidi.fix("הבדיקה כותבת על הכרטיס ומוחקת את כל המידע שבו.\nמשך: " + time
+                        + ".\n\nבסיום תצטרך לפרמט את הכרטיס."))
                 .setPositiveButton("התחל בדיקה", (dlg, w) -> runOp("בדיקת כרטיס", p -> {
                     SurfaceTest.Result r = new SurfaceTest(d, p).run(mode);
                     return r.text();
@@ -701,6 +791,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         scroll.post(() -> scroll.smoothScrollTo(0, progressCard.getTop()));
         log("▶ " + title);
+        setStatus(Status.WAIT, title + "…");
         final long t0 = SystemClock.elapsedRealtime();
         final UiProgress p = new UiProgress();
         exec.execute(() -> {
@@ -734,6 +825,8 @@ public class MainActivity extends Activity {
                     dialog(title + " הסתיים", fr);
                 }
                 updatePlan();
+                if (disk != null) showDisk();
+                else showNoDevice();
                 if (disk != null && !title.equals("קריאת מבנה")) refreshReport();
             });
         });
@@ -741,7 +834,7 @@ public class MainActivity extends Activity {
 
     private void dialog(String title, String msg) {
         if (isFinishing()) return;
-        new AlertDialog.Builder(this).setTitle(title).setMessage(msg).setPositiveButton("אישור", null).show();
+        new AlertDialog.Builder(this).setTitle(Bidi.fix(title)).setMessage(Bidi.fix(msg)).setPositiveButton("אישור", null).show();
     }
 
     /** Throttled progress reporting from the worker thread to the UI. */
@@ -775,10 +868,10 @@ public class MainActivity extends Activity {
             }
             final String fd = detail;
             ui.post(() -> {
-                progStage.setText(st);
+                progStage.setText(Bidi.fix(st));
                 progBar.setIndeterminate(total <= 0);
                 if (total > 0) progBar.setProgress(prog);
-                progDetail.setText(fd);
+                progDetail.setText(Bidi.fix(fd));
             });
         }
 
@@ -801,7 +894,7 @@ public class MainActivity extends Activity {
     private void log(String line) {
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         CharSequence cur = log.getText();
-        String next = (cur.length() == 0 ? "" : cur + "\n") + ts + "  " + line;
+        String next = (cur.length() == 0 ? "" : cur + "\n") + ts + "  " + Bidi.fix(line);
         if (next.length() > 20_000) next = next.substring(next.length() - 20_000);
         log.setText(next);
     }
